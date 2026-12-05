@@ -1,33 +1,31 @@
 const notesRouter = require("express").Router();
 const Note = require("../models/note");
 
-notesRouter.get("/", (_request, response) => {
-  Note.find().then((notes) => response.json(notes));
+notesRouter.get("/", async (_request, response) => {
+  const notes = await Note.find();
+  response.json(notes);
 });
 
-notesRouter.get("/:id", (request, response, next) => {
-  const id = request.params.id;
-  Note.findById(id)
-    .then((note) => {
-      if (note) {
-        response.json(note);
-      } else {
-        response.statusMessage = "This note does not exist";
-        response.status(404).end();
-      }
-    })
-    .catch((error) => next(error));
-});
-
-notesRouter.delete("/:id", (request, response) => {
+notesRouter.get("/:id", async (request, response) => {
   const id = request.params.id;
 
-  Note.findByIdAndDelete(id)
-    .then(() => response.status(204).end())
-    .catch((error) => next(error));
+  const note = await Note.findById(id);
+  if (note) {
+    response.json(note);
+  } else {
+    response.statusMessage = "This note does not exist";
+    response.status(404).end();
+  }
 });
 
-notesRouter.post("/", (request, response, next) => {
+notesRouter.delete("/:id", async (request, response) => {
+  const id = request.params.id;
+
+  await Note.findByIdAndDelete(id);
+  response.status(204).end();
+});
+
+notesRouter.post("/", async (request, response) => {
   const body = request.body;
 
   if (!body.content) {
@@ -39,40 +37,33 @@ notesRouter.post("/", (request, response, next) => {
     important: body.important || false,
   });
 
-  note
-    .save({})
-    .then((savedNote) => {
-      response.json(savedNote);
-    })
-    .catch((error) => next(error));
+  const savedNote = await note.save();
+  response.status(201).json(savedNote);
 });
 
-notesRouter.put("/:id", (request, response, next) => {
+notesRouter.put("/:id", async (request, response) => {
   const { content, important } = request.body;
 
-  Note.findById(request.params.id)
-    .then((note) => {
-      if (!note) {
-        return response.status(404).end();
-      }
+  const note = await Note.findById(request.params.id);
 
-      note.content = content;
-      note.important = important;
+  if (!note) {
+    return response.status(404).end();
+  }
 
-      return note.save().then((updatedNote) => response.json(updatedNote));
-    })
-    .catch((error) => next(error));
+  note.content = content;
+  note.important = important;
+
+  return note.save().then((updatedNote) => response.json(updatedNote));
 });
 
-notesRouter.get("/", (_request, response) => {
-  Note.find().then((result) => {
-    response.send(
-      `<div>
+notesRouter.get("/", async (_request, response) => {
+  const result = await Note.find();
+  response.send(
+    `<div>
         <p>We have ${result.length > 0 ? result.length : 0} available</p>
         <p>${Date()}</p>
     </div>`,
-    );
-  });
+  );
 });
 
 module.exports = notesRouter;
