@@ -10,15 +10,20 @@ export default [
       globals: { ...globals.node },
       ecmaVersion: "latest",
     },
-    plugins: {
-      "@stylistic/js": stylisticJs,
-    },
     rules: {
       eqeqeq: "error",
       "no-trailing-spaces": "error",
       "object-curly-spacing": ["error", "always"],
       "arrow-spacing": ["error", { before: true, after: true }],
       "no-console": "off",
+      "no-unused-expressions": "error",
+      "no-unused-vars": [
+        "error",
+        {
+          args: "all",
+          argsIgnorePattern: "^_",
+        },
+      ],
     },
   },
   {
